@@ -9,3 +9,8 @@ Each node (`node-a`, `node-b`, `node-c`) runs an HTTP server on port `8000` with
 - **Part 3 (Causal Delivery):** Sends `seen` counts per sender node; buffers messages whose `seen` prerequisites are not yet met in the local delivered log and drains the pending queue whenever new messages are delivered.
 - **Part 4 (Replicated KV):** Stores non-dominated versions per key (`value` + `vc`), increments the local node counter from `context` on `PUT`, keeps concurrent versions until merged, and responds quickly even when isolated.
 - **Part 5 & 6 (Chaos & Snapshot):** Handles randomized partitions/reorders via thread-safe state and idempotent retries, and implements Chandy-Lamport snapshots recording local balances and in-flight transfers until markers arrive from peers.
+
+## Part 6: Chandy-Lamport Snapshot Details
+- FIFO outbox ordering ensures queued transfers are delivered before snapshot markers on the same peer link.
+- Each node waits for markers from all other peers before marking a snapshot `done: True`.
+- Transfers arriving from a sender before its marker are recorded in `in_flight[sender]`.
